@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doosra: who bowls next?</title>
+<style>
+  :root { --ink: #f4ead6; --dim: #c9c3b2; --win: #a6e56a; --danger: #ff8a63 }
+  * { box-sizing: border-box; margin: 0 }
+  body {
+    min-height: 100vh; color: var(--ink); background: #05090a url(stadium.jpg) center / cover fixed;
+    font: 500 clamp(17px, 1.5vw, 26px)/1.3 "Avenir Next Condensed", Bahnschrift, "Roboto Condensed", "Arial Narrow", sans-serif;
+    font-stretch: condensed;
+  }
+  main {
+    min-height: 100vh; padding: clamp(20px, 4vw, 72px); display: grid; gap: 2vw 6vw; align-content: space-between;
+    grid-template-columns: 1fr auto; background: linear-gradient(90deg, #05090ae6, #05090a99 60%, #05090a55), linear-gradient(0deg, #05090af2, #05090a00 55%);
+  }
+  #need, section, footer { grid-column: 1 / -1 }
+  #need, footer, #danger { color: var(--dim) }
+  h1 { font-size: clamp(52px, 9.5vw, 190px); line-height: .92; letter-spacing: -.01em; text-wrap: balance }
+  #win b { display: block; font-size: clamp(52px, 9.5vw, 190px); line-height: .92; color: var(--win); font-variant-numeric: tabular-nums }
+  ol { list-style: none; padding: 0; margin-top: 1em; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6vw }
+  li { display: grid; grid-template-rows: 11vh auto auto; gap: .3em; overflow-wrap: anywhere; line-height: 1.1 }
+  li i { align-self: end; height: calc(var(--lost) * 100%); min-height: 3px; background: var(--ink); opacity: .55 }
+  li span { font-size: .8em; color: var(--dim) }
+  li.danger { color: var(--danger) } li.danger i { background: var(--danger); opacity: 1 } li.danger span { color: inherit }
+  @media (max-width: 767px) {
+    main { grid-template-columns: 1fr; gap: 24px }
+    ol { grid-auto-flow: row; grid-auto-columns: auto; gap: 8px }
+    li { grid-template: "over name bar" / 3.6em 9em 1fr; align-items: center }
+    li b { grid-area: over } li span { grid-area: name; font-size: 1em }
+    li i { grid-area: bar; align-self: center; height: 10px; width: calc(var(--lost) * 100%); min-width: 3px }
+  }
+</style>
+<main>
+  <p id="need"></p>
+  <div><h1 id="next"></h1><p id="over"></p></div>
+  <p id="win"><b></b><span></span></p>
+  <section><p id="danger"></p><ol id="plan"></ol></section>
+  <footer id="from"></footer>
+</main>
+<script>
+  const say = (id, text) => (document.querySelector(id).textContent = text);
+
+  const show = async () => {
+    const a = await (await fetch('show')).json();
+    const surname = (bowler) => a.bowlers[bowler].split(' ').pop();
+    say('#need', `${a.chasing_team} need ${a.need} from ${a.balls} balls, ${a.wickets} down`);
+    say('#next', a.bowlers[a.plan[0]]);
+    say('#over', `bowls over ${a.first_over}`);
+    say('#win b', `${a.win_percent.toFixed(1)}%`);
+    say('#win span', `${a.your_team} win from here`);
+    say('#danger', `Over ${a.danger_over} is the danger. Bars show where the lost matches end.`);
+    say('#from', `${a.match_id}, build ${a.build}`);
+    const most = Math.max(...a.lost);
+    document.querySelector('#plan').replaceChildren(...a.plan.map((bowler, i) => {
+      const li = document.createElement('li'), over = a.first_over + i;
+      li.innerHTML = '<i></i><b></b><span></span>';
+      li.style.setProperty('--lost', a.lost[i] / most);
+      li.classList.toggle('danger', over === a.danger_over);
+      li.children[1].textContent = over;
+      li.children[2].textContent = surname(bowler);
+      return li;
+    }));
+  };
+  // A pod may be gone for a moment. Then the old advice stays on the screen.
+  const again = () => show().catch(console.warn);
+  again();
+  setInterval(again, 5000);
+</script>
+</html>

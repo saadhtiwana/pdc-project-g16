@@ -1,0 +1,41 @@
+# The captain's page. Jenkins fills in IMAGE.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: captain, namespace: psl }
+spec:
+  replicas: 2
+  strategy: { rollingUpdate: { maxUnavailable: 0 } } # the old copies stay until the new ones answer
+  selector: { matchLabels: { app: captain } }
+  template:
+    metadata: { labels: { app: captain } }
+    spec:
+      terminationGracePeriodSeconds: 5
+      topologySpreadConstraints: # one copy on each machine
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: captain } }
+      containers:
+        - name: captain
+          image: IMAGE
+          command: [python3, live/captain.py]
+          ports: [{ containerPort: 8000 }]
+          readinessProbe:
+            httpGet: { path: /advice, port: 8000 }
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: { path: /advice, port: 8000 }
+            initialDelaySeconds: 10
+          resources: { requests: { cpu: 50m, memory: 32Mi } }
+          volumeMounts: [{ name: advice, mountPath: /advice }]
+      volumes:
+        - name: advice
+          configMap: { name: advice }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: captain, namespace: psl }
+spec:
+  type: LoadBalancer
+  selector: { app: captain }
+  ports: [{ port: 8000 }]
