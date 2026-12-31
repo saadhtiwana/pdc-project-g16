@@ -1,0 +1,40 @@
+# The search on both machines. Jenkins fills in IMAGE and NUMBER.
+apiVersion: kubeflow.org/v2beta1
+kind: MPIJob
+metadata:
+  name: search-NUMBER
+  namespace: psl
+  labels: { app: search, build: "NUMBER" }
+spec:
+  slotsPerWorker: 1 # one process for each machine, and OpenMP uses its cores
+  launcherCreationPolicy: WaitForWorkersReady
+  runPolicy: { cleanPodPolicy: Running, backoffLimit: 2 }
+  mpiReplicaSpecs:
+    Launcher:
+      replicas: 1
+      template:
+        spec:
+          containers:
+            - name: launcher
+              image: IMAGE
+              command: [python3, live/advise.py]
+              env:
+                - { name: BUILD, value: "NUMBER" }
+                - { name: OMP_NUM_THREADS, value: "2" }
+    Worker:
+      replicas: 2
+      template:
+        metadata: { labels: { app: searcher } }
+        spec:
+          affinity: # never both on one machine
+            podAntiAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  labelSelector: { matchLabels: { app: searcher } }
+          containers:
+            - name: worker
+              image: IMAGE
+              command: [/usr/sbin/sshd, -De]
+              readinessProbe:
+                tcpSocket: { port: 22 }
+                periodSeconds: 2
