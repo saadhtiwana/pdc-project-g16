@@ -44,4 +44,7 @@ for file in "group/match.txt", "group/practice.txt":
             assert got == wins, f"{program} {file} seed {seed}: {got}, not {wins}"
         got = run(f"{MPIRUN} 3 engine/where", file, f.name, seed, MATCHES)
         assert got == table(m, plans[0], seed), f"where {file} seed {seed}: {got}"
+        # The exact chance must be what a lot of played matches come close to: 0.5 points is 5 times the usual luck.
+        for exact, won in zip(run("engine/chance", file, f.name), run("engine/omp", file, f.name, seed, 200000)):
+            assert abs(float(exact) - int(won) / 2000) < 0.5, f"chance {file} seed {seed}: {exact}, played {int(won) / 2000}"
 print("all answers are right")

@@ -3,6 +3,7 @@ engine/omp
 engine/mpi
 engine/where
 engine/search
+engine/chance
 engine/gpu
 engine/question
 
