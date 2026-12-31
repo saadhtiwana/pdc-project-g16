@@ -1,0 +1,43 @@
+# Gives the grader limited access to your cluster: the namespace "psl", and reading nodes. Nothing else.
+# make_access.sh applies this file for you.
+apiVersion: v1
+kind: Namespace
+metadata: { name: psl }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: grader, namespace: psl }
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: grader-token
+  namespace: psl
+  annotations: { kubernetes.io/service-account.name: grader }
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: grader, namespace: psl }
+rules:
+  - { apiGroups: [""], resources: [pods], verbs: [get, list, delete] }
+  - { apiGroups: [kubeflow.org], resources: [mpijobs], verbs: [get, list] }
+  - { apiGroups: [apps], resources: [deployments], verbs: [get, list] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: grader, namespace: psl }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: grader }
+subjects: [{ kind: ServiceAccount, name: grader, namespace: psl }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: psl-grader }
+rules:
+  - { apiGroups: [""], resources: [nodes], verbs: [get, list] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: psl-grader }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: psl-grader }
+subjects: [{ kind: ServiceAccount, name: grader, namespace: psl }]

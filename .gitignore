@@ -1,0 +1,14 @@
+# compiled programs
+engine/omp
+engine/mpi
+engine/where
+engine/search
+engine/gpu
+engine/question
+
+# secrets
+access.txt
+*.pem
+
+__pycache__/
+.DS_Store

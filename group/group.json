@@ -1,0 +1,72 @@
+{
+ "group": "G16",
+ "your_team": "Lahore Qalandars",
+ "chasing_team": "Islamabad United",
+ "match": "PSL season 5, League, 2020-02-23, Gaddafi Stadium, Lahore",
+ "what_happened": "Islamabad United won.",
+ "runs_needed": 132,
+ "wickets_down": 2,
+ "first_over": 7,
+ "batters": [
+  "DJ Malan",
+  "Shadab Khan",
+  "CA Ingram",
+  "Asif Ali",
+  "Hussain Talat",
+  "Faheem Ashraf",
+  "Amad Butt",
+  "Ahmed Safi Abdullah",
+  "Muhammad Musa"
+ ],
+ "bowlers": [
+  "Shaheen Shah Afridi",
+  "Mohammad Hafeez",
+  "Usman Shinwari",
+  "Haris Rauf",
+  "D Wiese",
+  "SR Patel",
+  "Fakhar Zaman"
+ ],
+ "overs_left": [
+  2,
+  3,
+  2,
+  3,
+  4,
+  4,
+  4
+ ],
+ "bowled_the_last_over": "Usman Shinwari",
+ "captains_real_plan": [
+  1,
+  4,
+  5,
+  4,
+  3,
+  5,
+  4,
+  2,
+  0,
+  4,
+  3,
+  0,
+  3,
+  2
+ ],
+ "ground_rules": {
+  "Stolen single": "After a dot ball, batters try to steal a run: a second dot ball becomes 1 run if the last digit is 0, 1 or 2.",
+  "Slow outfield": "A four becomes 3 runs if the last digit is 0, 1 or 2.",
+  "Tight field": "Up to over 13 the field is tight: a four becomes 1 run if the last digit is 0, 1 or 2."
+ },
+ "wins_of_the_captains_plan": {
+  "seed 1, 1000 matches": 659,
+  "seed 2, 20000 matches": 13256,
+  "seed 3, 1000000 matches": 659344
+ },
+ "names": {
+  "master_node": "pdc-g16-master",
+  "worker_node": "pdc-g16-worker",
+  "github_repo": "pdc-project-g16"
+ },
+ "data": "Cricsheet (cricsheet.org), Open Data Commons Attribution Licence"
+}
