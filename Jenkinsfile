@@ -33,6 +33,5 @@ pipeline {
     }
     post {
         unsuccessful { sh 'kubectl -n psl delete mpijob search-$BUILD_NUMBER --ignore-not-found' }
-        always { sh 'docker image prune -af --filter until=24h' }
     }
 }
