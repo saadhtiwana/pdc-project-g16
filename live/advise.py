@@ -2,7 +2,7 @@
 The last line it prints is the advice for the page."""
 import json, os, subprocess
 
-MATCH, SECONDS, MATCHES = "live/now.txt", os.getenv("SECONDS_TO_SEARCH", "180"), 1000000
+MATCH, SECONDS, MATCHES = "live/now.txt", os.getenv("SECONDS_TO_SEARCH", "60"), 1000000
 
 def everywhere(command, plan=""):
     """Run on both machines. The plan travels as a variable, because the machines share no files."""
