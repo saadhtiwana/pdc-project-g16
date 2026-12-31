@@ -1,0 +1,33 @@
+# The password, the key and the addresses come from the command that starts Jenkins. None of them is in this repository.
+jenkins:
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users: [{ id: captain, password: "${JENKINS_PASSWORD}" }]
+  authorizationStrategy:
+    loggedInUsersCanDoAnything: { allowAnonymousRead: true }
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - basicSSHUserPrivateKey:
+              id: github
+              username: git
+              privateKeySource: { directEntry: { privateKey: "${readFile:/run/secrets/github}" } }
+security:
+  gitHostKeyVerificationConfiguration:
+    sshHostKeyVerificationStrategy: acceptFirstConnectionStrategy
+unclassified:
+  location: { url: "${JENKINS_URL}" }
+jobs:
+  - script: |
+      pipelineJob('captain') {
+        definition {
+          cpsScm {
+            scm { git { remote { url('${REPO}'); credentials('github') }; branch('main') } }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        properties { pipelineTriggers { triggers { githubPush() } } }
+      }
