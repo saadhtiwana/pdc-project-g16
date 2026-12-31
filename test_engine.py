@@ -1,6 +1,6 @@
-"""Do the fast programs agree with cricket.py? Random plans, random seeds, both match files.
+"""Are the answers in group.json right, and do the fast programs agree with cricket.py?
    bash engine/build.sh first, then: python3 test_engine.py"""
-import os, random, subprocess, sys, tempfile
+import json, os, random, subprocess, sys, tempfile
 sys.path.insert(0, "group")
 import cricket
 
@@ -28,6 +28,10 @@ def table(m, plan, seed):
     for k in range(MATCHES): cricket.play(m, plan, seed, k, tell)
     return [",".join(map(str, (*key, *row))) for key, row in sorted(rows.items())]
 
+for case, wins in json.load(open("group/group.json"))["wins_of_the_captains_plan"].items():
+    _, seed, matches, _ = case.replace(",", "").split()
+    assert run("engine/omp", "group/match.txt", "group/captain.txt", seed, matches) == [str(wins)], case
+
 for file in "group/match.txt", "group/practice.txt":
     m, seed = cricket.load(file), random.getrandbits(40)
     plans = [random_plan(m) for _ in range(4)]
@@ -40,4 +44,4 @@ for file in "group/match.txt", "group/practice.txt":
             assert got == wins, f"{program} {file} seed {seed}: {got}, not {wins}"
         got = run(f"{MPIRUN} 3 engine/where", file, f.name, seed, MATCHES)
         assert got == table(m, plans[0], seed), f"where {file} seed {seed}: {got}"
-print("all answers agree with cricket.py")
+print("all answers are right")
