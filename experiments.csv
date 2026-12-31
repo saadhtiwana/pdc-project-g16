@@ -1,3 +1,4 @@
 commit,seconds,win_percent,what_changed
 fb99374,60,73.5,First version: only random plans with 2000 matches each
 5238323,60,75.2,Climbs by changing one or two overs and all processes judge the finalists together
+9ed3ae1,60,75.4,Works out exact chances instead of playing matches so no luck can hide the better plan
