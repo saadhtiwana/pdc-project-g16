@@ -1,4 +1,4 @@
-// Wins of every plan, on all cores of one machine.   omp MATCH PLANS SEED N
+// Counts the wins of each plan, splitting the matches across CPU threads.   omp MATCH PLANS SEED N
 #include "engine.h"
 
 int main(int argc, char** argv) {
